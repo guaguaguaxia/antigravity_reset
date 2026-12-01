@@ -219,7 +219,7 @@ export function renderApiDocsPage(locale: Locale = "en"): string {
 
         <h2>${escapeHtml(copy.sec1)}</h2>
         <pre class="docs-endpoint">GET /api/resets?locale=${escapeHtml(locale)}
-GET /api/resets/2125851902009311306?locale=${escapeHtml(locale)}</pre>
+GET /api/resets/2127648858826223888?locale=${escapeHtml(locale)}</pre>
         <p>${copy.localesNote}</p>
 
         <h2>${escapeHtml(copy.sec2)}</h2>

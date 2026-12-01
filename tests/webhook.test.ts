@@ -147,7 +147,7 @@ describe("X webhook & APIMart AI classification", () => {
               id: "999000111222333444",
               url: "https://twitter.com/_mohansolo/status/999000111222333444",
               text: "Resetting Gemini quota for everyone on Antigravity right now!",
-              createdAt: "2026-11-26T12:15:00.000Z",
+              createdAt: "2026-12-01T12:15:00.000Z",
               author: { userName: "_mohansolo" }
             }
           ]
@@ -161,7 +161,7 @@ describe("X webhook & APIMart AI classification", () => {
     expect(res.status).toBe(200);
     const body = (await res.json()) as { added: number; total_events: number; results: Array<{ status: string }> };
     expect(body.added).toBe(1);
-    expect(body.total_events).toBe(8);
+    expect(body.total_events).toBe(9);
     expect(body.results[0].status).toBe("added");
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
@@ -199,7 +199,7 @@ describe("X webhook & APIMart AI classification", () => {
           event: "new_tweet",
           monitored_username: "_mohansolo",
           data: {
-            tweet_created_at: "2026-11-26T12:20:00.000000Z",
+            tweet_created_at: "2026-12-01T12:20:00.000000Z",
             id: 999000111222333999,
             id_str: "999000111222333991",
             full_text: "Resetting quotas across all models on Antigravity!",
@@ -216,7 +216,7 @@ describe("X webhook & APIMart AI classification", () => {
     const loaded = await loadDataset(env);
     const payload = normalizeDataset(loaded, "en");
     expect(payload.events[0].id).toBe("999000111222333991");
-    expect(payload.events[0].announced_at).toBe("2026-11-26T12:20:00.000Z");
+    expect(payload.events[0].announced_at).toBe("2026-12-01T12:20:00.000Z");
     expect(payload.events[0].reset_type).toBe("all");
   });
 
@@ -262,7 +262,7 @@ describe("X webhook & APIMart AI classification", () => {
       last_delivery: { received: number; added: number; skipped: number; results: Array<{ id: string; status: string }> };
     };
     expect(body.ok).toBe(true);
-    expect(body.total_events).toBe(7);
+    expect(body.total_events).toBe(8);
     expect(body.last_delivery.received).toBe(1);
     expect(body.last_delivery.skipped).toBe(1);
     expect(body.last_delivery.results[0]).toMatchObject({ id: "999000111222333888", status: "skipped" });
@@ -320,7 +320,7 @@ describe("X webhook & APIMart AI classification", () => {
     expect(body.results.find((r) => r.id === "999000111222333555")?.status).toBe("rejected_ai");
 
     const stored = JSON.parse(store.get(DATASET_KV_KEY)!) as RawDataset;
-    expect(stored.events).toHaveLength(7);
+    expect(stored.events).toHaveLength(8);
   });
 
   it("supports dryRun=1 without mutating KV and parses SSE fallback responses", async () => {

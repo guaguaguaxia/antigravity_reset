@@ -114,9 +114,9 @@ describe("Streamable HTTP MCP server & Official Registry manifest", () => {
     const latestJson = (await latestRes.json()) as {
       result: { structuredContent: { latest_event: { id: string; display_text: string }; stats: { total: number } } };
     };
-    expect(latestJson.result.structuredContent.latest_event.id).toBe("2125851902009311306");
-    expect(latestJson.result.structuredContent.latest_event.display_text).toContain("感恩节");
-    expect(latestJson.result.structuredContent.stats.total).toBe(7);
+    expect(latestJson.result.structuredContent.latest_event.id).toBe("2127648858826223888");
+    expect(latestJson.result.structuredContent.latest_event.display_text).toContain("Neon");
+    expect(latestJson.result.structuredContent.stats.total).toBe(8);
 
     const filteredRes = await postMcp({
       jsonrpc: "2.0",
@@ -156,8 +156,8 @@ describe("Streamable HTTP MCP server & Official Registry manifest", () => {
         };
       };
     };
-    expect(statsJson.result.structuredContent.stats.total).toBe(7);
-    expect(statsJson.result.structuredContent.breakdown.by_reset_type).toEqual({ regular: 4, all: 3 });
+    expect(statsJson.result.structuredContent.stats.total).toBe(8);
+    expect(statsJson.result.structuredContent.breakdown.by_reset_type).toEqual({ regular: 5, all: 3 });
     expect(statsJson.result.structuredContent.api_endpoints.openapi).toBe("https://antigravityreset.app/openapi.json");
     expect(statsJson.result.structuredContent.api_endpoints.skill).toBe("https://antigravityreset.app/SKILL.md");
     expect(statsJson.result.structuredContent.api_endpoints.llms).toBe("https://antigravityreset.app/llms.txt");
@@ -183,7 +183,7 @@ describe("Streamable HTTP MCP server & Official Registry manifest", () => {
       result: { contents: Array<{ mimeType: string; text: string }> };
     };
     expect(readJson.result.contents[0].mimeType).toBe("application/json");
-    expect(JSON.parse(readJson.result.contents[0].text).stats.total).toBe(7);
+    expect(JSON.parse(readJson.result.contents[0].text).stats.total).toBe(8);
 
     const readMdRes = await postMcp({
       jsonrpc: "2.0",

@@ -9,22 +9,25 @@ import { renderApiDocsPage } from "../src/render/api-docs";
 import worker, { renderSitemap } from "../src/index";
 
 describe("Antigravity Reset repository and stats", () => {
-  it("computes accurate stats from the 7 real @_mohansolo events", () => {
+  it("computes accurate stats from the 8 real @_mohansolo events", () => {
     const payload = normalizeDataset(rawSeed, "en");
-    expect(payload.stats.total).toBe(7);
-    expect(payload.stats.last_reset_at).toBe("2026-11-26T07:19:24.000Z");
-    expect(payload.stats.avg_interval_days).toBe(6.7);
+    expect(payload.stats.total).toBe(8);
+    expect(payload.stats.last_reset_at).toBe("2026-12-01T06:19:52.000Z");
+    expect(payload.stats.avg_interval_days).toBe(6.5);
     expect(payload.stats.longest_wait_days).toBe(21.1);
-    expect(payload.events[0].id).toBe("2125851902009311306");
+    expect(payload.events[0].id).toBe("2127648858826223888");
     expect(payload.events[0].reset_type).toBe("regular");
     expect(payload.events.find((e) => e.id === "2122836883877347836")?.reset_type).toBe("all");
   });
 
   it("provides localized display_text for zh-CN while keeping product/model names intact", () => {
     const payload = normalizeDataset(rawSeed, "zh-CN");
-    expect(payload.events[0].display_text).toContain("Antigravity");
+    expect(payload.events[0].display_text).toContain("AGY");
     expect(payload.events[0].display_text).toContain("Gemini");
-    expect(payload.events[0].display_text).toContain("感恩节");
+    expect(payload.events[0].display_text).toContain("Neon");
+    expect(payload.events[0].display_text).toContain("退出");
+    expect(payload.events[1].display_text).toContain("Antigravity");
+    expect(payload.events[1].display_text).toContain("感恩节");
   });
 
   it("validates crawler ingestion payloads", () => {
@@ -36,7 +39,7 @@ describe("Antigravity Reset repository and stats", () => {
 
 describe("SSR multi-language rendering & SEO", () => {
   it("renders all 5 locales with Antigravity Reset branding, FAQ, JSON-LD @graph, and self-hosted assets", () => {
-    const nowMs = Date.parse("2026-11-26T10:15:00.000Z");
+    const nowMs = Date.parse("2026-12-01T10:15:00.000Z");
 
     for (const locale of LOCALES) {
       const payload = normalizeDataset(rawSeed, locale);
@@ -62,8 +65,9 @@ describe("SSR multi-language rendering & SEO", () => {
       expect(footerMatch![0]).toContain('<a href="/" lang="en" hreflang="en"');
       expect(footerMatch![0]).not.toContain("?lang=en");
       expect(footerMatch![0]).not.toContain('rel="nofollow"');
-      expect(html).toContain('<time class="hero-figure" datetime="2026-11-26T07:19:24.000Z"');
+      expect(html).toContain('<time class="hero-figure" datetime="2026-12-01T06:19:52.000Z"');
       expect(html).toContain('class="faq-section"');
+      expect(html).toContain('data-date="2026-12-01"');
       expect(html).toContain('data-date="2026-11-26"');
       expect(html).toContain('data-date="2026-10-16"');
       expect(html).toContain('<details class="log-more">');
@@ -88,11 +92,11 @@ describe("SSR multi-language rendering & SEO", () => {
     const payload = normalizeDataset(rawSeed, "zh-CN");
     const rss = renderRssFeed(payload);
     expect(rss).toContain('<rss version="2.0"');
-    expect(rss).toContain("https://x.com/_mohansolo/status/2125851902009311306");
+    expect(rss).toContain("https://x.com/_mohansolo/status/2127648858826223888");
 
     const md = renderMarkdown(payload, "zh-CN");
     expect(md).toContain("Antigravity Reset");
-    expect(md).toContain("2026-11-26T07:19:24.000Z");
+    expect(md).toContain("2026-12-01T06:19:52.000Z");
 
     const docsHtml = renderApiDocsPage("en");
     expect(docsHtml).toContain("<h1>Antigravity Reset Public API</h1>");
@@ -117,7 +121,7 @@ describe("SSR multi-language rendering & SEO", () => {
     expect(xml).toContain("<loc>https://antigravityreset.app/ko</loc>");
     expect(xml).toContain("<loc>https://antigravityreset.app/api/docs</loc>");
     expect(xml).toContain('hreflang="x-default" href="https://antigravityreset.app/"');
-    expect(xml).toContain("<lastmod>2026-11-26</lastmod>");
+    expect(xml).toContain("<lastmod>2026-12-01</lastmod>");
   });
 
   it("redirects trailing slash paths and sets public edge Cache-Control on HTML", async () => {
@@ -233,8 +237,8 @@ describe("SSR multi-language rendering & SEO", () => {
 
   it("renders permanent per-event detail pages across all 5 locales and returns 404 for unknown IDs", async () => {
     const dummyEnv = { ASSETS: { fetch: async () => new Response("Not Found", { status: 404 }) } as unknown as Fetcher };
-    const latestId = "2125851902009311306";
-    const previousId = "2124960419429458207";
+    const latestId = "2127648858826223888";
+    const previousId = "2125851902009311306";
 
     for (const locale of LOCALES) {
       const path = locale === "en" ? `/resets/${latestId}` : `/${locale}/resets/${latestId}`;
@@ -244,11 +248,11 @@ describe("SSR multi-language rendering & SEO", () => {
       const html = await res.text();
       expect(html).toContain(`<link rel="canonical" href="https://antigravityreset.app${path}" />`);
       expect(html).toContain(`hreflang="x-default" href="https://antigravityreset.app/resets/${latestId}"`);
-      expect(html).toContain("2.5");
+      expect(html).toContain("5.0");
       expect(html).toContain(previousId);
-      expect(html).toContain("https://x.com/_mohansolo/status/2125851902009311306");
+      expect(html).toContain("https://x.com/_mohansolo/status/2127648858826223888");
       if (locale !== "en") {
-        expect(html).toContain("Resetting Gemini quota for all Antigravity users for Thanksgiving!");
+        expect(html).toContain("Resetting Gemini quota on AGY for all users");
       }
 
       const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
@@ -270,22 +274,22 @@ describe("SSR multi-language rendering & SEO", () => {
       locale: "zh-CN",
       payload: normalizeDataset(rawSeed, "zh-CN"),
       reactionCount: 12,
-      nowMs: Date.parse("2026-11-26T10:15:00.000Z")
+      nowMs: Date.parse("2026-12-01T10:15:00.000Z")
     });
-    expect(zhHome).toContain('href="/zh-CN/resets/2125851902009311306"');
+    expect(zhHome).toContain('href="/zh-CN/resets/2127648858826223888"');
 
     const rssRes = await worker.fetch(new Request("https://antigravityreset.app/feed.xml?locale=zh-CN"), dummyEnv);
     expect(rssRes.status).toBe(200);
     const rssXml = await rssRes.text();
-    expect(rssXml).toContain("<link>https://antigravityreset.app/zh-CN/resets/2125851902009311306</link>");
-    expect(rssXml).toContain('<guid isPermaLink="true">https://antigravityreset.app/zh-CN/resets/2125851902009311306</guid>');
-    expect(rssXml).toContain("https://x.com/_mohansolo/status/2125851902009311306");
-    expect(rssXml).toContain("感恩节");
+    expect(rssXml).toContain("<link>https://antigravityreset.app/zh-CN/resets/2127648858826223888</link>");
+    expect(rssXml).toContain('<guid isPermaLink="true">https://antigravityreset.app/zh-CN/resets/2127648858826223888</guid>');
+    expect(rssXml).toContain("https://x.com/_mohansolo/status/2127648858826223888");
+    expect(rssXml).toContain("Neon");
 
     const enPayload = normalizeDataset(rawSeed, "en");
     const sitemapXml = renderSitemap(enPayload.stats.last_reset_at, enPayload.events);
-    expect(sitemapXml).toContain("<loc>https://antigravityreset.app/resets/2125851902009311306</loc>");
-    expect(sitemapXml).toContain("<loc>https://antigravityreset.app/zh-CN/resets/2125851902009311306</loc>");
+    expect(sitemapXml).toContain("<loc>https://antigravityreset.app/resets/2127648858826223888</loc>");
+    expect(sitemapXml).toContain("<loc>https://antigravityreset.app/zh-CN/resets/2127648858826223888</loc>");
     expect(sitemapXml).toContain("<loc>https://antigravityreset.app/zh-CN/api/docs</loc>");
   });
 
@@ -293,7 +297,7 @@ describe("SSR multi-language rendering & SEO", () => {
     const dummyEnv = { ASSETS: { fetch: async () => new Response("Not Found", { status: 404 }) } as unknown as Fetcher };
 
     const singleRes = await worker.fetch(
-      new Request("https://antigravityreset.app/api/resets/2125851902009311306?locale=zh-CN"),
+      new Request("https://antigravityreset.app/api/resets/2127648858826223888?locale=zh-CN"),
       dummyEnv
     );
     expect(singleRes.status).toBe(200);
@@ -303,11 +307,11 @@ describe("SSR multi-language rendering & SEO", () => {
       previous_id: string;
       next_id: string | null;
     };
-    expect(singleJson.event.id).toBe("2125851902009311306");
-    expect(singleJson.event.permalink).toBe("https://antigravityreset.app/zh-CN/resets/2125851902009311306");
-    expect(singleJson.event.display_text).toContain("感恩节");
-    expect(singleJson.interval_since_previous_days).toBe(2.5);
-    expect(singleJson.previous_id).toBe("2124960419429458207");
+    expect(singleJson.event.id).toBe("2127648858826223888");
+    expect(singleJson.event.permalink).toBe("https://antigravityreset.app/zh-CN/resets/2127648858826223888");
+    expect(singleJson.event.display_text).toContain("Neon");
+    expect(singleJson.interval_since_previous_days).toBe(5);
+    expect(singleJson.previous_id).toBe("2125851902009311306");
     expect(singleJson.next_id).toBeNull();
 
     const missingApiRes = await worker.fetch(
@@ -339,7 +343,7 @@ describe("SSR multi-language rendering & SEO", () => {
     expect(llmsRes.status).toBe(200);
     const llmsTxt = await llmsRes.text();
     expect(llmsTxt).toContain("# Antigravity Reset");
-    expect(llmsTxt).toContain("https://antigravityreset.app/resets/2125851902009311306");
+    expect(llmsTxt).toContain("https://antigravityreset.app/resets/2127648858826223888");
 
     const badgeRes = await worker.fetch(
       new Request("https://antigravityreset.app/badge.svg?label=Reset%3CStatus%3E"),
@@ -350,7 +354,7 @@ describe("SSR multi-language rendering & SEO", () => {
     const svg = await badgeRes.text();
     expect(svg).toContain("<svg ");
     expect(svg).toContain("Reset&lt;Status&gt;");
-    expect(svg).toContain("Nov 26");
+    expect(svg).toContain("Dec 1");
 
     const zhDocsRes = await worker.fetch(new Request("https://antigravityreset.app/zh-CN/api/docs"), dummyEnv);
     expect(zhDocsRes.status).toBe(200);

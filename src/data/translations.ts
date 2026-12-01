@@ -3,6 +3,12 @@ import type { Locale } from "../i18n";
 export type EventTranslations = Partial<Record<Exclude<Locale, "en">, string>>;
 
 export const EVENT_TRANSLATIONS: Record<string, EventTranslations> = {
+  "2127648858826223888": {
+    "zh-CN": "为所有 AGY 用户重置 Gemini 额度 🚀\n\nGemini 3.8 Flash 和 Argon 等部分模型即将退出 AGY。这能让我们精简模型选择器中的选项，并将算力集中在大家喜爱的 Neon 等模型上。\n\n继续用 Neon 开启 swarm 吧 🐝",
+    "zh-TW": "為所有 AGY 使用者重置 Gemini 額度 🚀\n\nGemini 3.8 Flash 與 Argon 等部分模型即將退出 AGY。這讓我們得以精簡模型選擇器中的選項，並將算力集中到大家喜愛的 Neon 等模型上。\n\n繼續用 Neon 盡情執行 swarm 吧 🐝",
+    ja: "AGY の全ユーザーの Gemini クォータをリセットします 🚀\n\nGemini 3.8 Flash や Argon などの一部モデルは AGY での提供を終了します。これによりモデルセレクターの選択肢をシンプルにし、皆さまに好評な Neon などのモデルへキャパシティを集約できます。\n\n引き続き Neon で swarm を活用しましょう 🐝",
+    ko: "AGY의 모든 사용자에게 Gemini 쿼터를 리셋합니다 🚀\n\nGemini 3.8 Flash와 Argon 같은 일부 모델이 AGY에서 종료됩니다. 이를 통해 모델 선택기의 옵션을 간소화하고, 여러분이 사랑하는 Neon 같은 모델에 리소스를 집중할 수 있게 됩니다.\n\n계속해서 Neon과 함께 swarm을 활용해 보세요 🐝"
+  },
   "2125851902009311306": {
     "zh-CN": "感恩节之际，为所有 Antigravity 用户重置 Gemini 额度！\n\n非常感谢所有用户 ❤️\n\n我们正在飞速成长，也在马不停蹄地努力，为大家带来更好的使用体验！",
     "zh-TW": "感恩節之際，為所有 Antigravity 使用者重置 Gemini 額度！\n\n非常感謝每一位使用者 ❤️\n\n我們正在快速成長，也正全力以赴確保大家都有出色的體驗！",
