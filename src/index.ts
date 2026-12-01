@@ -118,15 +118,34 @@ ${[...homeUrls, ...docsUrls, ...eventUrls].join("\n")}
 </urlset>`;
 }
 
+function isHttpRequest(request: Request, url: URL): boolean {
+  if (url.protocol === "http:") return true;
+  const forwarded = request.headers.get("X-Forwarded-Proto")?.split(",")[0]?.trim().toLowerCase();
+  if (forwarded === "http") return true;
+  const visitor = request.headers.get("CF-Visitor");
+  if (!visitor) return false;
+  try {
+    return (JSON.parse(visitor) as { scheme?: unknown }).scheme === "http";
+  } catch {
+    return false;
+  }
+}
+
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
     const isReadMethod = request.method === "GET" || request.method === "HEAD";
 
-    // Canonical host redirect
-    if (url.hostname === "www.antigravityreset.app") {
-      url.hostname = "antigravityreset.app";
-      return Response.redirect(url.toString(), 301);
+    // Canonical host and HTTPS redirect
+    const skipHttpsRedirect =
+      url.pathname === "/.well-known/mcp-registry-auth" ||
+      url.pathname.startsWith("/.well-known/acme-challenge/") ||
+      url.pathname.startsWith("/.well-known/pki-validation/");
+    if (
+      url.hostname === "www.antigravityreset.app" ||
+      (url.hostname === "antigravityreset.app" && isReadMethod && !skipHttpsRedirect && isHttpRequest(request, url))
+    ) {
+      return Response.redirect(`${BASE_URL}${url.pathname}${url.search}`, 301);
     }
 
     // Official MCP Registry HTTP domain ownership verification (must return 200 with zero redirects)

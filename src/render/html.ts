@@ -686,6 +686,12 @@ export function renderHomePage({ locale, payload, reactionCount, nowMs = Date.no
         url: canonicalUrl,
         inLanguage: locale,
         isAccessibleForFree: true,
+        creator: {
+          "@type": "Organization",
+          name: "Antigravity Reset",
+          url: `${BASE_URL}/`
+        },
+        license: "https://opensource.org/licenses/MIT",
         ...(lastResetAt ? { dateModified: lastResetAt } : {}),
         distribution: [
           {

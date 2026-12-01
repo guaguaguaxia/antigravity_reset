@@ -72,10 +72,15 @@ describe("SSR multi-language rendering & SEO", () => {
 
       const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
       expect(ldMatch).toBeTruthy();
-      const ld = JSON.parse(ldMatch![1]) as { "@graph": Array<{ "@type": string; sameAs?: unknown }> };
+      const ld = JSON.parse(ldMatch![1]) as {
+        "@graph": Array<{ "@type": string; sameAs?: unknown; creator?: { name?: string }; license?: string }>;
+      };
       const types = ld["@graph"].map((node) => node["@type"]);
       expect(types).toEqual(["WebSite", "WebPage", "Dataset", "FAQPage"]);
       expect(ld["@graph"][0].sameAs).toBeUndefined();
+      const datasetNode = ld["@graph"].find((node) => node["@type"] === "Dataset");
+      expect(datasetNode?.creator?.name).toBe("Antigravity Reset");
+      expect(datasetNode?.license).toBe("https://opensource.org/licenses/MIT");
     }
   });
 
@@ -117,6 +122,10 @@ describe("SSR multi-language rendering & SEO", () => {
 
   it("redirects trailing slash paths and sets public edge Cache-Control on HTML", async () => {
     const dummyEnv = { ASSETS: { fetch: async () => new Response("Not Found", { status: 404 }) } as unknown as Fetcher };
+
+    const httpRes = await worker.fetch(new Request("http://antigravityreset.app/zh-TW"), dummyEnv);
+    expect(httpRes.status).toBe(301);
+    expect(httpRes.headers.get("Location")).toBe("https://antigravityreset.app/zh-TW");
 
     const slashRes = await worker.fetch(new Request("https://antigravityreset.app/zh-CN/"), dummyEnv);
     expect(slashRes.status).toBe(301);
