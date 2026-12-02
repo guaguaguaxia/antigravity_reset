@@ -11,13 +11,12 @@ export function renderRssFeed(payload: ResetPayload, locale: Locale = "en"): str
       const models = ev.models.length > 0 ? ev.models.join(", ") : "All Models";
       const title = `Antigravity Reset (${models}) — ${ev.announced_at.slice(0, 10)}`;
       const pubDate = new Date(Date.parse(ev.announced_at)).toUTCString();
-      const description = `${ev.display_text}\n\nOriginal post on X: ${ev.source_url}`;
       return `    <item>
       <title>${escapeHtml(title)}</title>
-      <link>${escapeHtml(ev.permalink)}</link>
-      <guid isPermaLink="true">${escapeHtml(ev.permalink)}</guid>
+      <link>${escapeHtml(ev.source_url)}</link>
+      <guid isPermaLink="true">${escapeHtml(ev.source_url)}</guid>
       <pubDate>${escapeHtml(pubDate)}</pubDate>
-      <description>${escapeHtml(description)}</description>
+      <description>${escapeHtml(ev.display_text)}</description>
     </item>`;
     })
     .join("\n");

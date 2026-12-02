@@ -235,40 +235,31 @@ describe("SSR multi-language rendering & SEO", () => {
     });
   });
 
-  it("renders permanent per-event detail pages across all 5 locales and returns 404 for unknown IDs", async () => {
+  it("returns 410 Gone with noindex for retired /resets detail paths across all 5 locales", async () => {
     const dummyEnv = { ASSETS: { fetch: async () => new Response("Not Found", { status: 404 }) } as unknown as Fetcher };
     const latestId = "2127648858826223888";
-    const previousId = "2125851902009311306";
 
     for (const locale of LOCALES) {
       const path = locale === "en" ? `/resets/${latestId}` : `/${locale}/resets/${latestId}`;
       const res = await worker.fetch(new Request(`https://antigravityreset.app${path}`), dummyEnv);
-      expect(res.status).toBe(200);
-      expect(res.headers.get("Content-Language")).toBe(locale);
-      const html = await res.text();
-      expect(html).toContain(`<link rel="canonical" href="https://antigravityreset.app${path}" />`);
-      expect(html).toContain(`hreflang="x-default" href="https://antigravityreset.app/resets/${latestId}"`);
-      expect(html).toContain("5.0");
-      expect(html).toContain(previousId);
-      expect(html).toContain("https://x.com/_mohansolo/status/2127648858826223888");
-      if (locale !== "en") {
-        expect(html).toContain("Resetting Gemini quota on AGY for all users");
-      }
-
-      const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
-      expect(ldMatch).toBeTruthy();
-      const ld = JSON.parse(ldMatch![1]) as { "@graph": Array<{ "@type": string }> };
-      expect(ld["@graph"].map((n) => n["@type"])).toEqual(["BreadcrumbList", "Article"]);
+      expect(res.status).toBe(410);
+      expect(res.headers.get("X-Robots-Tag")).toBe("noindex");
     }
 
-    const notFoundRes = await worker.fetch(
-      new Request("https://antigravityreset.app/resets/does-not-exist"),
+    const indexRes = await worker.fetch(new Request("https://antigravityreset.app/resets"), dummyEnv);
+    expect(indexRes.status).toBe(410);
+    expect(indexRes.headers.get("X-Robots-Tag")).toBe("noindex");
+
+    const headRes = await worker.fetch(
+      new Request(`https://antigravityreset.app/resets/${latestId}`, { method: "HEAD" }),
       dummyEnv
     );
-    expect(notFoundRes.status).toBe(404);
+    expect(headRes.status).toBe(410);
+    expect(headRes.headers.get("X-Robots-Tag")).toBe("noindex");
+    expect(await headRes.text()).toBe("");
   });
 
-  it("links homepage heatmap/timeline to internal detail pages and routes RSS links on-site", async () => {
+  it("links homepage heatmap/timeline directly to X posts and excludes /resets/ from RSS and sitemap", async () => {
     const dummyEnv = { ASSETS: { fetch: async () => new Response("Not Found", { status: 404 }) } as unknown as Fetcher };
     const zhHome = renderHomePage({
       locale: "zh-CN",
@@ -276,20 +267,20 @@ describe("SSR multi-language rendering & SEO", () => {
       reactionCount: 12,
       nowMs: Date.parse("2026-12-01T10:15:00.000Z")
     });
-    expect(zhHome).toContain('href="/zh-CN/resets/2127648858826223888"');
+    expect(zhHome).not.toContain("/resets/");
+    expect(zhHome).toContain('href="https://x.com/_mohansolo/status/2127648858826223888"');
 
     const rssRes = await worker.fetch(new Request("https://antigravityreset.app/feed.xml?locale=zh-CN"), dummyEnv);
     expect(rssRes.status).toBe(200);
     const rssXml = await rssRes.text();
-    expect(rssXml).toContain("<link>https://antigravityreset.app/zh-CN/resets/2127648858826223888</link>");
-    expect(rssXml).toContain('<guid isPermaLink="true">https://antigravityreset.app/zh-CN/resets/2127648858826223888</guid>');
-    expect(rssXml).toContain("https://x.com/_mohansolo/status/2127648858826223888");
+    expect(rssXml).toContain("<link>https://x.com/_mohansolo/status/2127648858826223888</link>");
+    expect(rssXml).toContain('<guid isPermaLink="true">https://x.com/_mohansolo/status/2127648858826223888</guid>');
+    expect(rssXml).not.toContain("/resets/");
     expect(rssXml).toContain("Neon");
 
     const enPayload = normalizeDataset(rawSeed, "en");
-    const sitemapXml = renderSitemap(enPayload.stats.last_reset_at, enPayload.events);
-    expect(sitemapXml).toContain("<loc>https://antigravityreset.app/resets/2127648858826223888</loc>");
-    expect(sitemapXml).toContain("<loc>https://antigravityreset.app/zh-CN/resets/2127648858826223888</loc>");
+    const sitemapXml = renderSitemap(enPayload.stats.last_reset_at);
+    expect(sitemapXml).not.toContain("/resets/");
     expect(sitemapXml).toContain("<loc>https://antigravityreset.app/zh-CN/api/docs</loc>");
   });
 
@@ -302,13 +293,14 @@ describe("SSR multi-language rendering & SEO", () => {
     );
     expect(singleRes.status).toBe(200);
     const singleJson = (await singleRes.json()) as {
-      event: { id: string; permalink: string; display_text: string };
+      event: { id: string; source_url: string; display_text: string };
       interval_since_previous_days: number;
       previous_id: string;
       next_id: string | null;
     };
     expect(singleJson.event.id).toBe("2127648858826223888");
-    expect(singleJson.event.permalink).toBe("https://antigravityreset.app/zh-CN/resets/2127648858826223888");
+    expect("permalink" in singleJson.event).toBe(false);
+    expect(singleJson.event.source_url).toBe("https://x.com/_mohansolo/status/2127648858826223888");
     expect(singleJson.event.display_text).toContain("Neon");
     expect(singleJson.interval_since_previous_days).toBe(5);
     expect(singleJson.previous_id).toBe("2125851902009311306");
@@ -337,13 +329,15 @@ describe("SSR multi-language rendering & SEO", () => {
       const text = await skillRes.text();
       expect(text).toContain("name: antigravity-reset");
       expect(text).toContain("https://antigravityreset.app/openapi.json");
+      expect(text).not.toContain("antigravityreset.app/resets/");
     }
 
     const llmsRes = await worker.fetch(new Request("https://antigravityreset.app/llms.txt"), dummyEnv);
     expect(llmsRes.status).toBe(200);
     const llmsTxt = await llmsRes.text();
     expect(llmsTxt).toContain("# Antigravity Reset");
-    expect(llmsTxt).toContain("https://antigravityreset.app/resets/2127648858826223888");
+    expect(llmsTxt).toContain("https://x.com/_mohansolo/status/2127648858826223888");
+    expect(llmsTxt).not.toContain("/resets/2127648858826223888");
 
     const badgeRes = await worker.fetch(
       new Request("https://antigravityreset.app/badge.svg?label=Reset%3CStatus%3E"),

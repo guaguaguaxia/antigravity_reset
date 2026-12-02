@@ -1,6 +1,5 @@
 import type { WorkerEnv } from "../api/handlers";
 import type { RawResetEvent } from "../data/repository";
-import { resetDetailPath } from "../i18n";
 import { escapeHtml } from "../render/html";
 
 const BASE_URL = "https://antigravityreset.app";
@@ -23,13 +22,12 @@ export async function broadcastResetToTelegram(
   }
 
   const scope = event.models.length > 0 ? event.models.join(", ") : "All Models";
-  const detailUrl = `${BASE_URL}${resetDetailPath(event.id, "en")}`;
   const messageHtml = [
     `<b>Antigravity Reset (${escapeHtml(scope)})</b>`,
     "",
     escapeHtml(event.text),
     "",
-    `<a href="${escapeHtml(detailUrl)}">Details &amp; Stats</a> · <a href="${escapeHtml(event.sourceUrl)}">View on X</a>`
+    `<a href="${BASE_URL}/">Antigravity Reset</a> · <a href="${escapeHtml(event.sourceUrl)}">View on X</a>`
   ].join("\n");
 
   try {

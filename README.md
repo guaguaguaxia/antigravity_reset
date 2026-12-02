@@ -66,11 +66,10 @@ All read endpoints are open, CORS-enabled, and require no API key. For full docu
 
 | Endpoint | Format | Description |
 | :--- | :--- | :--- |
-| `GET /api/resets?locale=en` | JSON | Normalized reset history, permalinks, stats, and monitor metadata |
+| `GET /api/resets?locale=en` | JSON | Normalized reset history, stats, and monitor metadata |
 | `GET /api/resets/{id}?locale=en` | JSON | Single reset event, interval since previous reset, and prev/next IDs |
 | `GET /openapi.json` · `/openapi/v1/openapi.json` | OpenAPI 3.1 | Machine-readable OpenAPI specification |
-| `GET /resets/{id}` · `/{locale}/resets/{id}` | HTML | Permanent localized detail pages for each reset announcement |
-| `GET /feed.xml` (`?locale=`) | RSS 2.0 | Standard RSS feed linking to canonical event pages |
+| `GET /feed.xml` (`?locale=`) | RSS 2.0 | Standard RSS feed of verified reset announcements |
 | `GET /en.md` · `/zh-CN.md` · `/zh-TW.md` · `/ja.md` · `/ko.md` | Markdown | Agent-friendly localized summary |
 | `GET /SKILL.md` | Markdown | Hosted portable Agent Skill |
 | `GET /llms.txt` | Text | `llmstxt.org` site and dataset index for AI crawlers |
@@ -100,7 +99,7 @@ This repository includes a portable Agent Skill at [`skills/antigravity-reset/SK
 ## Architecture & Local Development
 
 - **Runtime**: Cloudflare Workers + Workers KV (`ANTIGRAVITY_KV`) + Static Assets (`public/`)
-- **SSR & i18n**: Server-rendered neo-brutalist HTML across 5 locales, with Mohan time (`America/Los_Angeles`) vs local time switcher, 28-week heatmap, permanent `/resets/:id` detail pages, reaction counter, live visitor count, and Article/BreadcrumbList/FAQPage/Dataset JSON-LD
+- **SSR & i18n**: Server-rendered neo-brutalist HTML across 5 locales, with Mohan time (`America/Los_Angeles`) vs local time switcher, 28-week heatmap, reaction counter, live visitor count, and FAQPage/Dataset JSON-LD
 - **Real-Time Ingestion & Alerts**: `POST /api/webhook/x` accepts X webhooks (TwitterAPI.io / SocialData.tools / generic JSON), classifies reset announcements + generates 4-language translations via APIMart (`gpt-6-luna`), updates KV live, and optionally broadcasts to a Telegram channel when `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` secrets are configured
 - **CI/CD**: Automatic typecheck, Vitest suite, and Wrangler deploy via `.github/workflows/deploy.yml`
 

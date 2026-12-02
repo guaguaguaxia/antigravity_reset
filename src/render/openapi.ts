@@ -235,7 +235,6 @@ export function renderOpenApiSpec(): Record<string, unknown> {
             id: { type: "string" },
             announced_at: { type: "string", format: "date-time" },
             source_url: { type: "string", format: "uri" },
-            permalink: { type: "string", format: "uri" },
             text: { type: "string" },
             display_text: { type: "string" },
             product: { type: "string" },

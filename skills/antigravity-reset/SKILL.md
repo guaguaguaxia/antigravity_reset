@@ -39,7 +39,6 @@ Available read-only MCP tools:
 
 - **Latest JSON + stats**: `GET https://antigravityreset.app/api/resets?locale=en` (replace `locale` with `zh-CN`, `zh-TW`, `ja`, or `ko`)
 - **Single reset event + interval**: `GET https://antigravityreset.app/api/resets/{id}?locale=en`
-- **Permanent event page**: `https://antigravityreset.app/resets/{id}`
 - **OpenAPI 3.1 spec**: `GET https://antigravityreset.app/openapi.json`
 - **Markdown summary**: `GET https://antigravityreset.app/en.md` or `GET https://antigravityreset.app/zh-CN.md`
 - **RSS 2.0 feed**: `GET https://antigravityreset.app/feed.xml`

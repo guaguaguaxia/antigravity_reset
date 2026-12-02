@@ -7,7 +7,6 @@ import {
   getClientI18nBundle,
   getFaqItems,
   localePath,
-  resetDetailPath,
   type Locale
 } from "../i18n";
 import type { NormalizedResetEvent, ResetPayload } from "../data/repository";
@@ -247,8 +246,8 @@ function renderContributionGraph(events: NormalizedResetEvent[], locale: Locale,
             wi + 1
           };grid-row:${di + 2}" aria-label="${aria}"`;
 
-          return first
-            ? `<a ${attrs} href="${escapeHtml(resetDetailPath(first.id, locale))}"></a>`
+          return first?.source_url
+            ? `<a ${attrs} href="${escapeHtml(first.source_url)}" target="_blank" rel="noopener noreferrer"></a>`
             : `<button type="button" ${attrs}></button>`;
         })
         .join("")
@@ -308,14 +307,9 @@ function renderEventItems(events: NormalizedResetEvent[], locale: Locale, nowMs:
           <span class="log-model-tags">${tagsHtml}</span>
         </div>
         <p class="log-item-text" data-role="tweet-display-text">${escapeHtml(ev.display_text)}</p>
-        <div class="log-item-actions">
-          <a class="log-item-link log-item-link--detail" href="${escapeHtml(
-            resetDetailPath(ev.id, locale)
-          )}">${escapeHtml(t("Details"))} &rarr;</a>
-          <a class="log-item-link" href="${escapeHtml(ev.source_url)}" target="_blank" rel="noopener noreferrer">${t(
-            "View on X &rarr;"
-          )}</a>
-        </div>
+        <a class="log-item-link" href="${escapeHtml(ev.source_url)}" target="_blank" rel="noopener noreferrer">${t(
+          "View on X &rarr;"
+        )}</a>
       </div>
     </li>`;
     })

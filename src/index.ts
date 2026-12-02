@@ -6,7 +6,6 @@ import {
   localePath,
   matchAcceptLanguage,
   normalizeLocale,
-  resetDetailPath,
   type Locale
 } from "./i18n";
 import { CORS_HEADERS, getReactionCount, handleApiRequest, type WorkerEnv } from "./api/handlers";
@@ -17,7 +16,6 @@ import { renderRssFeed } from "./render/feed";
 import { renderHomePage } from "./render/html";
 import { renderMarkdown } from "./render/markdown";
 import { renderOpenApiSpec } from "./render/openapi";
-import { renderResetDetailPage } from "./render/reset-detail";
 import { SKILL_MARKDOWN, renderLlmsTxt } from "./render/skill";
 
 const LANG_COOKIE = "antigravity-reset-language";
@@ -63,10 +61,7 @@ function buildHreflangs(pathForLocale: (loc: Locale) => string): string {
   ].join("\n");
 }
 
-export function renderSitemap(
-  lastModifiedIso: string | null = null,
-  events: ReadonlyArray<{ id: string; announced_at: string }> = []
-): string {
+export function renderSitemap(lastModifiedIso: string | null = null): string {
   const parsedMs = lastModifiedIso ? Date.parse(lastModifiedIso) : NaN;
   const lastmod = Number.isFinite(parsedMs)
     ? new Date(parsedMs).toISOString().slice(0, 10)
@@ -96,25 +91,10 @@ ${docsHreflangs}
   </url>`;
   });
 
-  const eventUrls = events.flatMap((ev) => {
-    const evLastmod = ev.announced_at ? ev.announced_at.slice(0, 10) : lastmod;
-    const evHreflangs = buildHreflangs((loc) => resetDetailPath(ev.id, loc));
-    return LOCALES.map((loc) => {
-      const priority = loc === "en" ? "0.8" : "0.7";
-      return `  <url>
-    <loc>${BASE_URL}${resetDetailPath(ev.id, loc)}</loc>
-${evHreflangs}
-    <lastmod>${evLastmod}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>${priority}</priority>
-  </url>`;
-    });
-  });
-
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${[...homeUrls, ...docsUrls, ...eventUrls].join("\n")}
+${[...homeUrls, ...docsUrls].join("\n")}
 </urlset>`;
 }
 
@@ -266,7 +246,7 @@ export default {
     if (url.pathname === "/sitemap.xml") {
       const dataset = await loadDataset(env);
       const payload = normalizeDataset(dataset, "en");
-      return new Response(renderSitemap(payload.stats.last_reset_at, payload.events), {
+      return new Response(renderSitemap(payload.stats.last_reset_at), {
         headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" }
       });
     }
@@ -296,35 +276,14 @@ export default {
       });
     }
 
-    // Permanent per-event detail pages (/resets/:id and /:locale/resets/:id)
-    const detailMatch = /^(?:\/(zh-CN|zh-TW|ja|ko))?\/resets\/([^/]+)$/.exec(normalizedPath);
-    if (detailMatch && isReadMethod) {
-      let id = "";
-      try {
-        id = decodeURIComponent(detailMatch[2]).trim();
-      } catch {
-        return new Response("Bad Request", { status: 400 });
-      }
-      const detailLocale = detailMatch[1] ? (normalizeLocale(detailMatch[1]) ?? "en") : "en";
-      const dataset = await loadDataset(env);
-      const payload = normalizeDataset(dataset, detailLocale);
-      const eventIndex = payload.events.findIndex((ev) => ev.id === id);
-      if (eventIndex === -1) {
-        return new Response("Not Found", { status: 404 });
-      }
-
-      const html = renderResetDetailPage({
-        locale: detailLocale,
-        payload,
-        eventIndex
-      });
-
-      return new Response(request.method === "HEAD" ? null : html, {
-        status: 200,
+    // Retired per-event HTML detail pages (/resets/* and /:locale/resets/*)
+    if (/^(?:\/(zh-CN|zh-TW|ja|ko))?\/resets(?:\/.*)?$/.test(normalizedPath) && isReadMethod) {
+      return new Response(request.method === "HEAD" ? null : "Gone", {
+        status: 410,
         headers: {
-          "Content-Type": "text/html; charset=utf-8",
-          "Content-Language": detailLocale,
-          "Cache-Control": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400"
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "public, max-age=86400",
+          "X-Robots-Tag": "noindex"
         }
       });
     }

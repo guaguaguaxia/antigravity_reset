@@ -41,7 +41,6 @@ Available read-only MCP tools:
 
 - **Latest JSON + stats**: \`GET https://antigravityreset.app/api/resets?locale=en\` (replace \`locale\` with \`zh-CN\`, \`zh-TW\`, \`ja\`, or \`ko\`)
 - **Single reset event + interval**: \`GET https://antigravityreset.app/api/resets/{id}?locale=en\`
-- **Permanent event page**: \`https://antigravityreset.app/resets/{id}\`
 - **OpenAPI 3.1 spec**: \`GET https://antigravityreset.app/openapi.json\`
 - **Markdown summary**: \`GET https://antigravityreset.app/en.md\` or \`GET https://antigravityreset.app/zh-CN.md\`
 - **RSS 2.0 feed**: \`GET https://antigravityreset.app/feed.xml\`
@@ -78,7 +77,7 @@ export function renderLlmsTxt(payload: ResetPayload): string {
   for (const ev of payload.events) {
     const models = ev.models.length > 0 ? ev.models.join(", ") : "All Models";
     const snippet = ev.text.replace(/\s+/g, " ").trim().slice(0, 120);
-    lines.push(`- [${ev.announced_at.slice(0, 10)} (${models})](${ev.permalink}): ${snippet}`);
+    lines.push(`- [${ev.announced_at.slice(0, 10)} (${models})](${ev.source_url}): ${snippet}`);
   }
 
   return `${lines.join("\n")}\n`;

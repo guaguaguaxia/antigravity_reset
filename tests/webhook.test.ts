@@ -425,7 +425,9 @@ describe("X webhook & APIMart AI classification", () => {
     expect(tgCall).toBeTruthy();
     const tgPayload = JSON.parse(String((tgCall![1] as RequestInit).body)) as { chat_id: string; text: string };
     expect(tgPayload.chat_id).toBe("@antigravity_resets");
-    expect(tgPayload.text).toContain("https://antigravityreset.app/resets/999000111222333600");
+    expect(tgPayload.text).toContain("https://antigravityreset.app/");
+    expect(tgPayload.text).toContain("https://x.com/_mohansolo/status/999000111222333600");
+    expect(tgPayload.text).not.toContain("/resets/");
 
     // Telegram failure should not break KV storage or webhook 200 response
     const failingTgFetch = vi.fn<typeof fetch>(async (input) => {

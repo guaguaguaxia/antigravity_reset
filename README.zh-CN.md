@@ -66,11 +66,10 @@
 
 | 接口路径 | 格式 | 说明 |
 | :--- | :--- | :--- |
-| `GET /api/resets?locale=zh-CN` | JSON | 指定语言的重置历史记录、永久链接、统计指标与监控状态 |
+| `GET /api/resets?locale=zh-CN` | JSON | 指定语言的重置历史记录、统计指标与监控状态 |
 | `GET /api/resets/{id}?locale=zh-CN` | JSON | 单条重置事件详情、距上次重置间隔及前后事件 ID |
 | `GET /openapi.json` · `/openapi/v1/openapi.json` | OpenAPI 3.1 | 标准机器可读 OpenAPI 规范文档 |
-| `GET /resets/{id}` · `/{locale}/resets/{id}` | HTML | 每条重置公告的永久独立详情页（支持 5 语） |
-| `GET /feed.xml`（支持 `?locale=`） | RSS 2.0 | 指向站内详情页的标准 RSS 订阅源 |
+| `GET /feed.xml`（支持 `?locale=`） | RSS 2.0 | 官方重置公告的标准 RSS 订阅源 |
 | `GET /zh-CN.md` · `/zh-TW.md` · `/en.md` · `/ja.md` · `/ko.md` | Markdown | 适合 AI / 脚本直接抓取的本地化摘要 |
 | `GET /SKILL.md` | Markdown | 在线托管的便携 Agent Skill |
 | `GET /llms.txt` | Text | 面向 AI 爬虫与索引器的 `llmstxt.org` 索引 |
